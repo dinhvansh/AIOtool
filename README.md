@@ -9,7 +9,6 @@ Requirements: Git, Node.js 22+ (use latest patch), npm.
 ```sh
 git clone https://github.com/dinhvansh/AIOtool.git
 cd AIOtool
-node bootstrap.mjs
 cd app
 npm ci
 npm run dev
@@ -21,6 +20,6 @@ Windows desktop preview: install Rust stable, MSVC C++ build tools and WebView2,
 
 ## Architecture
 
-This repository tracks BeeSky's source overlay and a deterministic generator. The generator clones the pinned OpenFile commit into the ignored app/ directory and patches the UI, without replacing individual processing engines. It refuses to overwrite existing app/. Preserve upstream MIT license and attribution. Upstream dependency licenses are not covered by MIT alone. No production releases before licensing and network audit (especially AGPL dependencies and remote model assets). Desktop upstream update/rollback is disabled in preview. Some upstream labels remain English; homepage language toggle is partial. See QA.md.
+The complete pinned OpenFile source with BeeSky changes is tracked in app/. Develop directly in app/; the bootstrap and overlay are retained only as import provenance. Normal builds do not clone OpenFile. It refuses to overwrite existing app/. Preserve upstream MIT license and attribution. Upstream dependency licenses are not covered by MIT alone. No production releases before licensing and network audit (especially AGPL dependencies and remote model assets). Desktop upstream update/rollback is disabled in preview. Some upstream labels remain English; homepage language toggle is partial. See QA.md.
 
 Upstream: https://github.com/aniruddhaadak80/OpenFile/tree/bc8064615069ac24a324ee1a07bb9a35b586ea26

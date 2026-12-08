@@ -1,0 +1,80 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "BeeSky Tools",
+  "mainBinaryName": "openfile",
+  "version": "1.2.0",
+  "identifier": "com.beeskybase.tools",
+  "build": {
+    "frontendDist": "../../dist"
+  },
+  "app": {
+    "withGlobalTauri": false,
+    "windows": [
+      {
+        "label": "main",
+        "title": "BeeSky Tools",
+        "width": 1280,
+        "height": 840,
+        "minWidth": 380,
+        "minHeight": 560,
+        "center": true,
+        "resizable": true,
+        "dragDropEnabled": false,
+        "backgroundColor": "#FFFFFF"
+      }
+    ],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": [
+      "nsis",
+      "msi"
+    ],
+    "publisher": "BeeSkybase",
+    "copyright": "Copyright (c) Aniruddha Adak. MIT licensed.",
+    "license": "MIT",
+    "homepage": "https://tools.beeskybase.com",
+    "category": "Productivity",
+    "shortDescription": "BeeSky Tools — local-first toolkit",
+    "longDescription": "BeeSky Tools, based on OpenFile (MIT).",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "windows": {
+      "minimumWebview2Version": "110.0.1587.40",
+      "webviewInstallMode": {
+        "type": "downloadBootstrapper"
+      },
+      "nsis": {
+        "installMode": "currentUser"
+      }
+    },
+    "macOS": {
+      "minimumSystemVersion": "11.0"
+    },
+    "linux": {
+      "deb": {
+        "section": "utils"
+      }
+    },
+    "createUpdaterArtifacts": false
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IENEQkNCMUJBOTY3RjRGMUQKUldRZFQzK1d1ckc4ellNelkrNEZxaEF2OXpTM1ltcTE5SHBhUHZPdUxFeXh1SkRsQTNCQmJvd2MK",
+      "endpoints": [
+        "https://github.com/aniruddhaadak80/OpenFile/releases/latest/download/latest.json"
+      ],
+      "windows": {
+        "installMode": "passive"
+      }
+    }
+  }
+}
