@@ -100,31 +100,36 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Materialize editable app source on review branch
+      - name: Import pinned app into main (one time, no overwrite)
         shell: bash
         run: |
           set -euo pipefail
-          if [ -f app/package.json ] || [ -n "$(git ls-remote --heads origin refs/heads/source/full-app)" ]; then
-            echo "Full app or review branch already exists; no overwrite."
+          if [ -f app/package.json ]; then
+            echo "App is already tracked; nothing to import."
             exit 0
           fi
           node bootstrap.mjs
-          git switch -c source/full-app
-          # Use only a fresh source checkout, before npm install or build.
+          test -f app/LICENSE
+          test -f app/src/App.tsx
+          test -f app/package-lock.json
+          git -C app diff --check
+          # Fresh source only; keep upstream license, fixtures and binary assets unchanged.
           rm -rf app/.git
           sed -i '/^app\/$/d' .gitignore
           python3 - <<'PY'
           from pathlib import Path
           p = Path('README.md')
-          s = p.read_text()
-          s = s.replace('node bootstrap.mjs\ncd app', 'cd app')
-          s = s.replace('The generator clones the pinned OpenFile commit into the ignored app/ directory and patches the UI, without replacing individual processing engines.', 'The app/ directory now contains the pinned OpenFile source with BeeSky patches applied; edit app/ directly. The generator is retained for provenance only.')
+          s = p.read_text().replace('node bootstrap.mjs\ncd app', 'cd app')
+          s = s.replace('This repository tracks BeeSky\'s source overlay and a deterministic generator. The generator clones the pinned OpenFile commit into the ignored app/ directory and patches the UI, without replacing individual processing engines.', 'The complete pinned OpenFile source with BeeSky changes is tracked in app/. Develop directly in app/; the bootstrap and overlay are retained only as import provenance. Normal builds do not clone OpenFile.')
           p.write_text(s)
           PY
           git add .gitignore README.md
           git add -f app/
-          git diff --cached --check
+          # Whitespace in original upstream fixtures is intentional; check our own changed files.
+          git diff --cached --check -- .gitignore README.md
+          git ls-files app/src | wc -l
+          test "$(git ls-files app/src | wc -l)" -gt 500
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "chore: vendor pinned OpenFile source with BeeSky changes"
-          git push origin HEAD:refs/heads/source/full-app
+          git commit -m "chore: import full OpenFile source as native AIOtool codebase"
+          git push origin HEAD:refs/heads/main
