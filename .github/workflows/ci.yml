@@ -26,7 +26,8 @@ jobs:
         with:
           node-version: 22
       - run: node --check bootstrap.mjs
-      - run: node bootstrap.mjs
+      - if: hashFiles('app/package.json') == ''
+        run: node bootstrap.mjs
       - run: npm ci
         working-directory: app
       - run: npm run typecheck
@@ -72,7 +73,8 @@ jobs:
         with:
           node-version: 22
       - uses: dtolnay/rust-toolchain@stable
-      - run: node bootstrap.mjs
+      - if: hashFiles('app/package.json') == ''
+        run: node bootstrap.mjs
       - run: npm ci
         working-directory: app
       - run: npm run build
@@ -87,3 +89,42 @@ jobs:
           $files = Get-ChildItem app/desktop/src-tauri/target/release/bundle -Recurse -File | Where-Object { $_.Extension -in '.exe','.msi' }
           if (-not $files) { throw 'No installer files generated' }
           $files | Select-Object FullName,Length
+  full-source:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Materialize editable app source on review branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -f app/package.json ] || [ -n "$(git ls-remote --heads origin refs/heads/source/full-app)" ]; then
+            echo "Full app or review branch already exists; no overwrite."
+            exit 0
+          fi
+          node bootstrap.mjs
+          git switch -c source/full-app
+          # Use only a fresh source checkout, before npm install or build.
+          rm -rf app/.git
+          sed -i '/^app\/$/d' .gitignore
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path('README.md')
+          s = p.read_text()
+          s = s.replace('node bootstrap.mjs\ncd app', 'cd app')
+          s = s.replace('The generator clones the pinned OpenFile commit into the ignored app/ directory and patches the UI, without replacing individual processing engines.', 'The app/ directory now contains the pinned OpenFile source with BeeSky patches applied; edit app/ directly. The generator is retained for provenance only.')
+          p.write_text(s)
+          PY
+          git add .gitignore README.md
+          git add -f app/
+          git diff --cached --check
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore: vendor pinned OpenFile source with BeeSky changes"
+          git push origin HEAD:refs/heads/source/full-app
